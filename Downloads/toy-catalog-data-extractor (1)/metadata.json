@@ -1,0 +1,8 @@
+
+{
+  "name": "Toy Catalog Data Extractor",
+  "description": "An application that allows users to upload toy catalog images and uses the Gemini API to extract structured product data into a clean JSON array.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
