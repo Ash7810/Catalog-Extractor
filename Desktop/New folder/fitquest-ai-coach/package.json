@@ -1,0 +1,23 @@
+{
+  "name": "fitquest-ai-coach",
+  "version": "1.0.0",
+  "description": "A fitness assistant powered by Gemini AI, providing workout plans and diet suggestions.",
+  "main": "src/server/index.ts",
+  "scripts": {
+    "start": "ts-node src/server/index.ts",
+    "build": "tsc",
+    "dev": "ts-node-dev src/server/index.ts"
+  },
+  "dependencies": {
+    "express": "^4.17.1",
+    "axios": "^0.21.1"
+  },
+  "devDependencies": {
+    "typescript": "^4.4.3",
+    "ts-node": "^10.4.0",
+    "ts-node-dev": "^1.1.8",
+    "@types/express": "^4.17.13"
+  },
+  "author": "Your Name",
+  "license": "MIT"
+}

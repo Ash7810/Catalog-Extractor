@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitQuest AI Coach</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Feather Icons for UI elements -->
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        .typing-indicator span {
+            height: 8px; width: 8px; background-color: #94a3b8; border-radius: 50%;
+            display: inline-block; animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-of-type(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-of-type(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); } }
+
+        .sidebar { transition: transform 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-300 antialiased overflow-hidden h-screen">
+
+    <div class="flex h-screen">
+        <!-- Collapsible Sidebar for Profile & Notes -->
+        <aside id="sidebar" class="sidebar absolute lg:relative w-full md:w-96 h-full bg-slate-900 border-r border-slate-800 transform -translate-x-full lg:translate-x-0 z-30 flex flex-col">
+            <div class="p-6 border-b border-slate-800 flex justify-between items-center">
+            </div>
+            
+            <div class="overflow-y-auto custom-scrollbar p-6 space-y-6 flex-grow">
+            </div>
+            <div class="p-6 border-t border-slate-800">
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="flex-1 flex flex-col h-screen bg-slate-950">
+            <!-- Header -->
+            <header class="bg-slate-950/80 backdrop-blur-sm border-b border-slate-800 flex items-center p-4 h-18 shrink-0">
+            </header>
+
+            <!-- Chat Messages -->
+            <div id="chat-messages" class="flex-grow p-6 space-y-6 overflow-y-auto custom-scrollbar">
+                <div id="chat-history"></div>
+            </div>
+            
+            <!-- Prompt Starters -->
+            <div class="px-6 pb-2">
+                <div class="flex flex-wrap gap-2">
+                    <button class="prompt-starter-btn">Generate a workout plan</button>
+                    <button class="prompt-starter-btn">Create a sample diet plan</button>
+                    <button class="prompt-starter-btn">How do I improve my sleep?</button>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="p-6 bg-slate-950 shrink-0">
+                <div class="flex items-center space-x-3 bg-slate-800 rounded-xl p-2 border border-slate-700 focus-within:border-teal-400">
+                    <input type="text" id="chat-input" class="flex-grow bg-transparent text-sm p-2 focus:outline-none" placeholder="Ask a follow-up question...">
+                    <button id="send-btn" class="p-2 bg-teal-500 hover:bg-teal-600 rounded-lg text-white transition-colors shrink-0">
+                        Send
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            feather.replace(); // Initialize Feather Icons
+
+            const chatMessagesContainer = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+
+            sendBtn.addEventListener('click', async () => {
+                const userMessage = chatInput.value;
+                if (!userMessage) return;
+
+                // Display user message
+                chatMessagesContainer.innerHTML += `<div class="text-right">${userMessage}</div>`;
+                chatInput.value = '';
+
+                // Show typing indicator
+                chatMessagesContainer.innerHTML += `<div class="typing-indicator"><span></span><span></span></div>`;
+                chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+
+                // Send message to backend
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: userMessage }),
+                });
+
+                const data = await response.json();
+                chatMessagesContainer.innerHTML += `<div>${data.reply}</div>`;
+                chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+            });
+        });
+    </script>
+</body>
+</html>
